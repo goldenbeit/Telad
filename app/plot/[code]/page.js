@@ -4,14 +4,17 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import SeoShell, { JsonLd, crumbsLd } from '@/components/SeoShell';
 import { PlotCard, PlotRow } from '@/components/PlotBits';
-import { getPlot, getPlots, getPlotSvg, SITE, fmt, areaOf, plotTitle, plotDesc, zoneSlugOf, districtPath, plotPath, waLink, STAGE_TXT } from '@/lib/public-data';
+import { getPlot, getSoldPlot, getPlots, getPlotSvg, SITE, fmt, areaOf, plotTitle, plotDesc, zoneSlugOf, districtPath, plotPath, waLink, STAGE_TXT } from '@/lib/public-data';
 
 export const revalidate = 300;
 
 export async function generateMetadata({ params }) {
   const { code } = await params;
-  const p = await getPlot(String(code || '').toUpperCase());
-  if (!p) return { title: 'القطعة مش متاحة | تِلاد', robots: { index: false } };
+  const c = String(code || '').toUpperCase(), p = await getPlot(c);
+  if (!p) {
+    const s = await getSoldPlot(c);
+    return { title: s ? `القطعة ${s.code} اتباعت | تِلاد` : 'القطعة مش متاحة | تِلاد', robots: { index: false, follow: true } };
+  }
   const t = plotTitle(p), d = plotDesc(p);
   return { title: `${t} | تِلاد`, description: d, alternates: { canonical: plotPath(p) },
     openGraph: { title: t, description: d, url: plotPath(p), siteName: 'تِلاد', locale: 'ar_EG', type: 'website' } };
@@ -22,7 +25,7 @@ export default async function PlotPage({ params }) {
   const c0 = String(code || '');
   if (c0 !== c0.toUpperCase()) redirect(`/plot/${c0.toUpperCase()}`);
   const p = await getPlot(c0);
-  if (!p) notFound();
+  if (!p) { const s = await getSoldPlot(c0); if (!s) notFound(); return <SoldPage s={s} all={await getPlots()} />; }
   const [svg, all] = await Promise.all([p.card ? getPlotSvg(p.id) : '', getPlots()]);
   const zs = zoneSlugOf(p), dPath = districtPath(zs, p.alloc ? p.district : null);
   const near = all.filter((x) => x.id !== p.id && x.zone === p.zone && (p.alloc ? x.district === p.district : !x.alloc)).sort((a, b) => a.paid - b.paid).slice(0, 6);
@@ -63,6 +66,31 @@ export default async function PlotPage({ params }) {
           <div className="sx-list">{near.map((x) => <PlotRow key={x.id} p={x} />)}</div>
           <Link href={dPath} className="sx-more">كل القطع {p.alloc && p.district ? `في الحي ${p.district}` : 'غير المخصصة'} ←</Link></section>
       )}
+    </SeoShell>
+  );
+}
+
+// 28/11: the plot was sold. Its link stays alive (shared on WhatsApp, kept by search engines): "القطعة دي اتباعت",
+// no price, and similar published plots in the same district (or the same zone if the district has none).
+function SoldPage({ s, all }) {
+  const zs = zoneSlugOf(s), where = s.alloc && s.district ? `الحي ${s.district}` : 'غير مخصصة', dPath = districtPath(zs, s.alloc ? s.district : null);
+  const same = (x) => x.zone === s.zone && (s.alloc ? x.district === s.district : !x.alloc);
+  let near = all.filter(same), inDist = true;
+  if (!near.length) { near = all.filter((x) => x.zone === s.zone); inDist = false; }
+  near = near.sort((a, b) => a.paid - b.paid).slice(0, 8);
+  const crumbs = [{ name: 'الرئيسية', href: '/' }, { name: s.zone || 'القطع', href: zs ? `/${zs}` : '/' }, { name: where, href: dPath }, { name: s.code, href: `/plot/${s.code}` }];
+  return (
+    <SeoShell crumbs={crumbs} close={zs ? `/?zone=${zs}&d=${s.alloc && s.district ? s.district : 'u'}` : '/'} closeLabel="كل القطع على تِلاد">
+      <JsonLd data={crumbsLd(crumbs)} />
+      <h1 className="sx-h1">القطعة دي اتباعت</h1>
+      <p className="sx-sub">الكود <span className="num">{s.code}</span> · {where}{s.zone ? ` · ${s.zone}` : ''}{s.area ? <> · <span className="num">{fmt(s.area)}</span> م²</> : null}</p>
+      {near.length > 0 ? (
+        <section className="sx-sec"><h2>{inDist ? `قطع شبهها ${s.alloc && s.district ? 'في الحي ' + s.district : 'غير مخصصة في ' + s.zone}` : `قطع تانية في ${s.zone}`}</h2>
+          <div className="sx-list">{near.map((x) => <PlotRow key={x.id} p={x} />)}</div>
+          {zs ? <Link href={inDist ? dPath : `/${zs}`} className="sx-more">كل القطع {inDist ? (s.alloc && s.district ? 'في الحي ' + s.district : 'غير المخصصة') : 'في ' + s.zone} ←</Link> : null}</section>
+      ) : <p className="sx-sub">مفيش قطع شبهها دلوقتي.</p>}
+      <div className="sx-cta"><Link className="sx-btn pri" href={zs ? `/?zone=${zs}&d=${s.alloc && s.district ? s.district : 'u'}` : '/'}>شوف القطع على الموقع</Link>
+        <a className="sx-btn wa" data-wl={`general||plot_sold||`} href={waLink(`السلام عليكم، القطعة ${s.code} اتباعت، عايز قطعة شبهها.`)} target="_blank" rel="noopener">واتساب</a></div>
     </SeoShell>
   );
 }

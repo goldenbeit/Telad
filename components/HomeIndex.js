@@ -14,7 +14,7 @@ export default async function HomeIndex() {
       <JsonLd data={{ '@context': 'https://schema.org', '@type': 'Organization', name: 'تِلاد', alternateName: 'Telad', url: SITE, slogan: 'العقار قرارٌ لا صفقةٌ',
         description: 'منصة لعرض وبيع أراضي القادسية والأمل في مدينة العبور الجديدة، بالسعر الكلي والمطلوب دفعه والمتبقي للجهاز.',
         areaServed: 'مدينة العبور الجديدة', contactPoint: { '@type': 'ContactPoint', telephone: '+' + WA, contactType: 'sales', availableLanguage: 'ar' } }} />
-      <h1 className="sx-h1">تِلاد · أراضي القادسية والأمل في العبور الجديدة</h1>
+      <h2 className="sx-h1">تِلاد · أراضي القادسية والأمل في العبور الجديدة</h2>
       <p className="sx-sub"><span className="num">{plots.length}</span> قطعة منشورة، بالسعر الكلي والمطلوب دفعه والمتبقي للجهاز.</p>
       {ZONES.map((z) => {
         const l = plots.filter((p) => p.zone === z.name);

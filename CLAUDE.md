@@ -327,7 +327,7 @@
 
 ### ✅ قفل 4 دوال مساعدة على الزوار (اتنفذ 24/11، migration `20261149_lock_helpers`)
 - `_acting` و`_can_listings` و`_mgr_blocked` و`_viewer_uid` اتقفلوا على الزوار (`anon` و`public`). التلاتة غير `_can_listings` اتقفلوا على الفريق كمان. `_can_listings` فضلت للفريق، وقاعدة "admins read allocation letters" بقت `to authenticated`.
-- الدوال الكبيرة اللي بتستخدمهم شغالة عادي (security definer). المكشوف للزوار دلوقتي التلات فورمات (`submit_offer` و`submit_request` و`submit_service_request`) و`wa_log` (25/11)، وده مقصود.
+- الدوال الكبيرة اللي بتستخدمهم شغالة عادي (security definer). المكشوف للزوار دلوقتي التلات فورمات (`submit_offer` و`submit_request` و`submit_service_request`) و`wa_log` (25/11) و`plot_sold_info` (28/11)، وده مقصود.
 - **أي دالة مساعدة جديدة (`_...`):** اقفلها `from public, anon, authenticated` إلا لو قاعدة RLS محتاجاها.
 
 ### ✅ حاسبة التقنين (اتنفذ 24/11، migration `20261151_calc_plots`)
@@ -353,6 +353,8 @@
 - `app/sitemap.js` (الرئيسية والمناطق والأحياء اللي فيها قطع وكل قطعة)، و`app/robots.js` (مسموح للكل، ومقفول `/admin` و`/desk`). `metadataBase` = الدومين، وcanonical لكل صفحة، وصورة مشاركة `public/og.png` (1200×630).
 - **Schema (JSON-LD):** `Organization` في الرئيسية، و`RealEstateListing` + `Offer` (EGP) لكل قطعة، و`ItemList` للمناطق والأحياء، و`BreadcrumbList` في الكل.
 - **خريطة الموقع اتبعتت 25/11** لـGoogle Search Console وBing Webmaster (صاحب المشروع بعتها بنفسه، مش عندنا دخول على حساباته). في Bing فيه "AI Performance" بيوري الاستشهاد في Copilot.
+- **القطعة اللي اتباعت (28/11، migration `20261153_sold_plot_page`):** `/plot/[code]` لقطعة `sold` كانت منشورة (`published_at`) مبقتش 404: "القطعة دي اتباعت" + الكود والحي والمساحة (من غير سعر) + قطع شبهها في نفس الحي (أو نفس المنطقة لو الحي فاضي) + "شوف القطع على الموقع" وواتساب (`place = 'plot_sold'`). `noindex, follow` (جوجل يشيلها ويمشي ورا اللينكات). البيانات من `plot_sold_info(p_code)` (مفتوحة للزوار، بترجّع الكود والمنطقة والحي ومخصصة والمساحة بس) عن طريق `getSoldPlot` في `public-data.js`. أي حالة تانية (مخفية، أرشيف، مرفوضة) لسه 404.
+- **عنوان رئيسي واحد في الرئيسية (28/11):** عنوان القايمة المخفية (`HomeIndex`) بقى `h2`، فالـ`h1` الوحيد هو "العقار قرارٌ لا صفقةٌ" اللي الزائر بيشوفه.
 - **`/llms.txt`** (25/11، `app/llms.txt/route.js`): ملخص للموقع لأدوات الذكاء الاصطناعي، مش متربط من أي صفحة. الكلام من اللي على الموقع بس، والأعداد واللينكات من القطع المنشورة (5 دقايق).
 - **الجاي (مستني):** صفحة "دليل التقنين" (أسئلة وأجوبة، مسودة يراجعها من غير اختراع، ومستنية بنود التقنين الـ3)، ونص مقدمة لكل حي لو صاحب المشروع كتبه، وتقرير أسعار شهري لو وافق.
 
@@ -401,7 +403,7 @@
 
 ### الـ migrations
 - **المرجع هو القاعدة الحقيقية، مش الملفات.** كلها اتطبقت بـ`apply_migration` (Supabase MCP) مباشرة، مش `supabase db push`.
-- الريبو فيه 49 ملف والقاعدة فيها 66 (آخرها `wa_clicks` = ملف `20261152_wa_clicks.sql`، وقبلها `calc_plots` = ملف `20261151_calc_plots.sql`؛ ملف `20261147_plot_map.sql` = `plot_map` + `plot_map_area`؛ ملف `20261146_excel_import.sql` = `excel_import` + `excel_import_desc` + `excel_import_owner` + `excel_import_publish`؛ `seller_offers` و`seller_offers_grants` في ملف `20261124_seller_offers.sql`، وقبله `gm_plots_view`؛ ملف `20261143_price_bands.sql` = `price_bands` + `price_bands_request_unit`؛ ملف `20261138_push.sql` = `push` + `push_lockdown`؛ ملف `20261135_private_photos.sql` = `private_photos` + `private_photos_team_check`؛ ملف `20261132_hold_and_phone2.sql` = `hold_and_phone2` + `hold_old_plots`): ملف واحد في الأيام الأولى كان بيتطبّق على كذا خطوة (مثلًا `20261114_buyer_desk` = 6 migrations في القاعدة). وممكن الملفات القديمة تبقى مختلفة شوية عن اللي اتطبق.
+- الريبو فيه 50 ملف والقاعدة فيها 67 (آخرها `sold_plot_page` = ملف `20261153_sold_plot_page.sql`، وقبلها `wa_clicks` = ملف `20261152_wa_clicks.sql`، وقبلها `calc_plots` = ملف `20261151_calc_plots.sql`؛ ملف `20261147_plot_map.sql` = `plot_map` + `plot_map_area`؛ ملف `20261146_excel_import.sql` = `excel_import` + `excel_import_desc` + `excel_import_owner` + `excel_import_publish`؛ `seller_offers` و`seller_offers_grants` في ملف `20261124_seller_offers.sql`، وقبله `gm_plots_view`؛ ملف `20261143_price_bands.sql` = `price_bands` + `price_bands_request_unit`؛ ملف `20261138_push.sql` = `push` + `push_lockdown`؛ ملف `20261135_private_photos.sql` = `private_photos` + `private_photos_team_check`؛ ملف `20261132_hold_and_phone2.sql` = `hold_and_phone2` + `hold_old_plots`): ملف واحد في الأيام الأولى كان بيتطبّق على كذا خطوة (مثلًا `20261114_buyer_desk` = 6 migrations في القاعدة). وممكن الملفات القديمة تبقى مختلفة شوية عن اللي اتطبق.
 - **ممنوع `supabase db push` أو `reset`.**
 - قبل تعديل أي دالة، اقرا تعريفها من القاعدة: `pg_get_functiondef`.
 - `desk_act` ضخمة (~27 ألف حرف). أي تعديل يبقى **patch**: اقرا التعريف الحالي، و`replace` لنص معين مع تحقق إنه اتلقى **مرة واحدة بالظبط** (وإلا exception)، وبعدين `execute`. الأمثلة في آخر 6 ملفات. **لو كتبتها من ملف قديم هتمسح كل التعديلات اللي بعده.**
