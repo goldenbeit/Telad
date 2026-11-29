@@ -15,7 +15,7 @@ export function crumbsLd(items) {
 export default function SeoShell({ crumbs = [], close, closeLabel, children }) {
   return (
     <div className="sx">
-      <header className="sx-top"><Link href="/" className="sx-brand">تِلاد</Link><span className="sx-tag">العقار قرارٌ لا صفقةٌ</span></header>
+      <header className="sx-top"><Link href="/" className="sx-brand" aria-label="تِلاد"><span className="lg-mark" aria-hidden="true" /><span className="lg-word" aria-hidden="true" /></Link><span className="sx-tag">العقار قرارٌ لا صفقةٌ</span></header>
       {close && (
         // 25/11: a shared plot link opened on its own still feels part of the site: ✕ goes back to the site itself
         <div className="sx-close"><Link href={close} className="sx-x" aria-label="اقفل وارجع للموقع">
