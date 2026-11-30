@@ -329,7 +329,7 @@
 
 ### ✅ قفل 4 دوال مساعدة على الزوار (اتنفذ 24/11، migration `20261149_lock_helpers`)
 - `_acting` و`_can_listings` و`_mgr_blocked` و`_viewer_uid` اتقفلوا على الزوار (`anon` و`public`). التلاتة غير `_can_listings` اتقفلوا على الفريق كمان. `_can_listings` فضلت للفريق، وقاعدة "admins read allocation letters" بقت `to authenticated`.
-- الدوال الكبيرة اللي بتستخدمهم شغالة عادي (security definer). المكشوف للزوار دلوقتي التلات فورمات (`submit_offer` و`submit_request` و`submit_service_request`) و`wa_log` (25/11) و`plot_sold_info` (28/11)، وده مقصود.
+- الدوال الكبيرة اللي بتستخدمهم شغالة عادي (security definer). المكشوف للزوار دلوقتي التلات فورمات (`submit_offer` و`submit_request` و`submit_service_request`) و`wa_log` (25/11) و`plot_sold_info` (28/11) و`stat_log` (30/11)، وده مقصود.
 - **أي دالة مساعدة جديدة (`_...`):** اقفلها `from public, anon, authenticated` إلا لو قاعدة RLS محتاجاها.
 
 ### ✅ حاسبة التقنين (اتنفذ 24/11، migration `20261151_calc_plots`)
@@ -366,6 +366,12 @@
 - التسجيل: `wa_log(p jsonb)` مفتوحة للزوار، والقاعدة بتجيب بيانات القطعة بنفسها من الكود (منشورة بس، أو أي حالة للبائع ومرة واحدة)، وأقصى 20 في الساعة للقطعة و300 للموقع، وأي غلط بيتجاهل. المتصفح بيبعت بـ`fetch` keepalive من `lib/wa-log.js`.
 - **أي زرار واتساب جديد لازم يبقى عليه `data-wl="kind|code|place|zone|district"`** (في `market-ui.js` الباراميتر الرابع لـ`wa()`، وفي صفحات SEO `WaTrack` في `SeoShell` بيلقط الدوسة)، وإلا مش هيتسجّل.
 - مفيش زرار واتساب للخدمات على الموقع (طلبات الخدمات بالفورم وبتروح تبويب "الخدمات").
+
+### ✅ تبويب "الإحصائيات" (اتنفذ 30/11، migration `20261156_site_stats`)
+- **عدّاد بتاعنا، مش Google Analytics** (قرار 30/11). للأدمن والـGM والسوبر بس (`canManage` في الواجهة، `_can_manage` في `desk_stats`). العدّ بدأ 30/11، مفيش أرقام قبلها.
+- الموقع بيسجّل في `site_events` عن طريق `stat_log(p)` (مفتوحة للزوار) من `lib/stat-log.js`: رقم جهاز عشوائي `telad.vid` في `localStorage` (**مش اسم ولا رقم ولا IP**)، وزيارة واحدة لكل جلسة (`sessionStorage`) ومعاها جاي منين (`search/whatsapp/social/other/direct` من الـreferrer أو `utm_source`) وموبايل/كمبيوتر ورجع تاني ولا لأ. الأحداث: `plot` (الكود)، و`district` (`amal|28` أو `qadisiya|u`)، و`filter`، و`compare`، و`guide`، و`service` (المفتاح)، و`share`، و`wa`، و`lead`. أقصى 300 في الساعة للجهاز و20,000 للموقع.
+- في `market-ui.js` الأحداث بتتسجّل من `track()` نفسها (جدول `STAT` بيحوّل أحداث GA لأحداثنا)، وأي حدث GA جديد عايز يتعد يتضاف هناك. صفحات SEO بتسجّل الزيارة وفتح القطعة من `WaTrack`.
+- `desk_stats(p_days)` (1 = النهارده بيوم القاهرة، 7، 30): الزوار والزيارات واللي رجعوا وجايين منين والأجهزة، والمتفاعلين (أي حدث غير الزيارة) لكل نوع، و"سابوا بياناتهم" **من الطلبات نفسها** (`requests` form بقطعة = شراء، form من غير قطعة = دوّرلي، offer، و`service_requests`)، وأكتر 10 قطع و10 أحياء و6 خدمات. الواجهة `vStats` (`ST` في `desk-ui.js`) بتتحدّث كل دقيقة وهي مفتوحة.
 
 ### ✅ دليل التقنين (اتنفذ 25/11، بـ"نفذ" من صاحب المشروع)
 - 15 سؤال عام عن التقنين في العبور الجديدة (`lib/guide.js`: `GUIDE` و`GUIDE_TITLE` و`GUIDE_NOTE` و`guideText`)، من أخبار الجهاز المنشورة. **ممنوع أي معادلة أو رقم من حساباتنا**، ومفيش مصادر على الصفحة (صاحب المشروع بعتها لمراجع؛ المصادر في المحادثة بس). بالعامية زي باقي الموقع.
@@ -406,7 +412,7 @@
 
 ### الـ migrations
 - **المرجع هو القاعدة الحقيقية، مش الملفات.** كلها اتطبقت بـ`apply_migration` (Supabase MCP) مباشرة، مش `supabase db push`.
-- الريبو فيه 52 ملف والقاعدة فيها 69 (آخرها `map_side_arrow` و`map_zoom_feature` = ملفات `20261155` و`20261154`، وقبلهم `sold_plot_page` = ملف `20261153_sold_plot_page.sql`، وقبلها `wa_clicks` = ملف `20261152_wa_clicks.sql`، وقبلها `calc_plots` = ملف `20261151_calc_plots.sql`؛ ملف `20261147_plot_map.sql` = `plot_map` + `plot_map_area`؛ ملف `20261146_excel_import.sql` = `excel_import` + `excel_import_desc` + `excel_import_owner` + `excel_import_publish`؛ `seller_offers` و`seller_offers_grants` في ملف `20261124_seller_offers.sql`، وقبله `gm_plots_view`؛ ملف `20261143_price_bands.sql` = `price_bands` + `price_bands_request_unit`؛ ملف `20261138_push.sql` = `push` + `push_lockdown`؛ ملف `20261135_private_photos.sql` = `private_photos` + `private_photos_team_check`؛ ملف `20261132_hold_and_phone2.sql` = `hold_and_phone2` + `hold_old_plots`): ملف واحد في الأيام الأولى كان بيتطبّق على كذا خطوة (مثلًا `20261114_buyer_desk` = 6 migrations في القاعدة). وممكن الملفات القديمة تبقى مختلفة شوية عن اللي اتطبق.
+- الريبو فيه 53 ملف والقاعدة فيها 70 (آخرها `site_stats` = ملف `20261156_site_stats.sql`، وقبلها `map_side_arrow` و`map_zoom_feature` = ملفات `20261155` و`20261154`، وقبلهم `sold_plot_page` = ملف `20261153_sold_plot_page.sql`، وقبلها `wa_clicks` = ملف `20261152_wa_clicks.sql`، وقبلها `calc_plots` = ملف `20261151_calc_plots.sql`؛ ملف `20261147_plot_map.sql` = `plot_map` + `plot_map_area`؛ ملف `20261146_excel_import.sql` = `excel_import` + `excel_import_desc` + `excel_import_owner` + `excel_import_publish`؛ `seller_offers` و`seller_offers_grants` في ملف `20261124_seller_offers.sql`، وقبله `gm_plots_view`؛ ملف `20261143_price_bands.sql` = `price_bands` + `price_bands_request_unit`؛ ملف `20261138_push.sql` = `push` + `push_lockdown`؛ ملف `20261135_private_photos.sql` = `private_photos` + `private_photos_team_check`؛ ملف `20261132_hold_and_phone2.sql` = `hold_and_phone2` + `hold_old_plots`): ملف واحد في الأيام الأولى كان بيتطبّق على كذا خطوة (مثلًا `20261114_buyer_desk` = 6 migrations في القاعدة). وممكن الملفات القديمة تبقى مختلفة شوية عن اللي اتطبق.
 - **ممنوع `supabase db push` أو `reset`.**
 - قبل تعديل أي دالة، اقرا تعريفها من القاعدة: `pg_get_functiondef`.
 - `desk_act` ضخمة (~27 ألف حرف). أي تعديل يبقى **patch**: اقرا التعريف الحالي، و`replace` لنص معين مع تحقق إنه اتلقى **مرة واحدة بالظبط** (وإلا exception)، وبعدين `execute`. الأمثلة في آخر 6 ملفات. **لو كتبتها من ملف قديم هتمسح كل التعديلات اللي بعده.**
