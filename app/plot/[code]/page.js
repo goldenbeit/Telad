@@ -56,6 +56,7 @@ export default async function PlotPage({ params }) {
         {p.ao ? <div><dt>أصل المساحة</dt><dd><span className="num">{fmt(p.ao)}</span> م²</dd></div> : null}
         <div><dt>النوع</dt><dd>{p.alloc ? (STAGE_TXT[p.stage] || 'مخصصة') : 'غير مخصصة'}</dd></div>
         {p.inst != null && p.alloc ? <div><dt>الأقساط المتبقية</dt><dd className="num">{p.inst}</dd></div> : null}
+        {p.build ? <div><dt>مهلة البناء</dt><dd>لحد <span className="num">{p.build}</span></dd></div> : null}
         {p.facade ? <div><dt>الواجهة</dt><dd>{p.facade}</dd></div> : null}
         {p.view ? <div><dt>قدامها</dt><dd>{p.view}</dd></div> : null}
       </dl>
