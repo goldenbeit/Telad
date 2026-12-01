@@ -623,6 +623,7 @@ textarea.inp{min-height:88px;resize:vertical}
 .chip:disabled{opacity:.35}
 .mrem-h{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:13px}
 .mrem-h small{font-weight:400;color:var(--muted);font-size:10.5px}
+.mrem-n{display:block;font-size:10.5px;color:var(--muted);margin-top:2px}
 .mrem-i{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:5px 0;border-top:1px solid #F2EDE3}
 .plus{justify-self:center;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#FFFFFF;display:grid;place-items:center;font-weight:700;font-size:18px;line-height:1;margin-block:-4px}
 .ptotal{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 6px;border:1.5px dashed var(--accent);background:var(--accent-soft);border-radius:12px;padding:10px;font-size:12.5px}
