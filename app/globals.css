@@ -777,6 +777,46 @@ textarea.inp{min-height:88px;resize:vertical}
 .rsum-l span{color:var(--muted)}
 .rsum-l b{font-weight:600;text-align:left}
 .rsum-l small{font-weight:400;color:var(--muted)}
+/* ملخص قطعتك: كوبون (1/12) */
+.cpn-l{display:flex;justify-content:space-between;align-items:baseline;margin:0 2px 8px}
+.cpn-l b{font-family:var(--fd);font-weight:700;font-size:15px}.cpn-l small{font-size:11px;color:var(--muted)}
+.cpn{position:relative;background:#fff;border-radius:16px;border:1px solid var(--line);box-shadow:0 6px 18px rgba(21,33,59,.07)}
+.cpn-h{position:relative;overflow:hidden;background:#15213B;color:#fff;border-radius:15px 15px 0 0;padding:12px 14px}
+.cpn-h::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(200,150,46,.10) 0 1px,transparent 1px 14px)}
+.cpn-h::after{content:'';position:absolute;inset:auto 0 0 0;height:3px;background:#C8962E}
+.cpn-r{position:relative;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cpn-b{font-family:var(--fd);font-weight:700;color:#C8962E;font-size:18px}
+.cpn-c{font-size:10.5px;border:1px dashed rgba(200,150,46,.7);color:#F3E2BD;border-radius:7px;padding:2px 8px}
+.cpn-p{position:relative;margin-top:8px;font-family:var(--fd);font-weight:600;font-size:16px;line-height:1.35}
+.cpn-p small{display:block;font-family:var(--fb);font-weight:400;font-size:11px;color:#C9D0DD}
+.cpn-t{position:relative;display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.cpn-t span{font-size:10.5px;border-radius:99px;padding:2px 9px;background:rgba(255,255,255,.10)}
+.cpn-t span.g{background:rgba(200,150,46,.22);color:#F3E2BD}
+.cpn-f{display:grid;grid-template-columns:repeat(3,1fr);padding:10px 6px 8px}
+.cpn-f div{text-align:center;padding:2px 4px;border-inline-start:1px solid var(--line)}.cpn-f div:first-child{border:0}
+.cpn-f div>span{display:block;font-size:10.5px;color:var(--muted)}.cpn-f b{font-size:14px;font-weight:700}
+.cpn-mf{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center;padding:12px 12px 4px}
+.cpn-m{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#FBF8F2}
+.cpn-m svg{display:block;width:100%;height:auto;aspect-ratio:1}
+.cpn-m>span{display:block;text-align:center;font-size:10px;color:var(--muted);background:#fff;border-top:1px solid var(--line);padding:3px 0}
+.cpn-mf .cpn-f{grid-template-columns:1fr;padding:0;gap:6px}
+.cpn-mf .cpn-f div{border:0;text-align:start;background:var(--bg);border-radius:10px;padding:5px 10px}
+.cpn-perf{position:relative;height:18px}
+.cpn-perf::before{content:'';position:absolute;inset:8px 16px auto;border-top:2px dashed var(--line)}
+.cpn-perf i{position:absolute;top:0;width:18px;height:18px;border-radius:50%;background:var(--cpn-bg,#fff);border:1px solid var(--line)}
+.cpn-perf i:first-child{right:-10px;clip-path:inset(0 0 0 50%)}.cpn-perf i:last-child{left:-10px;clip-path:inset(0 50% 0 0)}
+.cpn-mo{padding:4px 14px 12px;display:grid;gap:6px}
+.cpn-row{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px}
+.cpn-row>span{color:var(--muted)}.cpn-row b{font-size:14px;font-weight:700}
+.cpn-row.paid b{color:#8A5A0E}.cpn-row.rem b{color:#C0512C}
+.cpn-sub{margin-top:-3px;padding-inline-start:10px;border-inline-start:2px solid var(--line);display:grid;gap:1px}
+.cpn-sub div{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted)}
+.cpn-tot{display:flex;justify-content:space-between;align-items:center;background:#FDF0DA;border:1.5px solid #F0A63A;border-radius:12px;padding:8px 12px;margin-top:4px}
+.cpn-tot span{font-family:var(--fd);font-weight:600;font-size:13.5px}.cpn-tot b{font-family:var(--fd);font-size:19px}
+.cpn-tot small{font-family:var(--fb);font-size:10.5px;color:var(--muted);font-weight:400}
+.cpn-n{display:grid;gap:5px;padding:0 14px 14px}
+.cpn-n div{display:flex;gap:8px;align-items:center;background:var(--bg);border-radius:10px;padding:6px 10px;font-size:11.5px}
+.cpn-n i{font-style:normal;width:22px;height:22px;border-radius:7px;background:#15213B;color:#C8962E;display:grid;place-items:center;font-size:11px;flex:none}
 .afwarn{margin:0;padding:9px 11px;border-radius:12px;background:#FDF0EC;border:1.5px solid #E8B4A6;color:#9A3B22;font-size:12.5px;line-height:1.55;animation:rise .25s ease-out}
 .pi-s{display:flex;align-items:center;gap:8px;padding:8px 10px;font-size:12.5px}
 /* ---------- services row: animated scroll arrows ---------- */
