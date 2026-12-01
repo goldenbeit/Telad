@@ -32,9 +32,15 @@ export default async function DistrictPage({ params }) {
       {l.length > 0 && <JsonLd data={{ '@context': 'https://schema.org', '@type': 'ItemList', name: `أراضي ${label(k.d)} · ${k.z.name}`, numberOfItems: l.length,
         itemListElement: l.slice(0, 50).map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: SITE + plotPath(p) })) }} />}
       <h1 className="sx-h1">{k.d ? `أراضي للبيع في الحي ${k.d} · ${k.z.name}` : `أراضي غير مخصصة للبيع في ${k.z.name}`} · العبور الجديدة</h1>
-      <p className="sx-sub">{l.length
-        ? <><span className="num">{l.length}</span> قطعة منشورة على تِلاد{areas.length ? <>، بمساحات من <span className="num">{fmt(areas[0])}</span> لـ<span className="num">{fmt(areas[areas.length - 1])}</span> م²</> : null}، والمطلوب دفعه من <span className="num">{fmt(l[0].paid)}</span> ج.م.</>
-        : 'مفيش قطع منشورة هنا دلوقتي. قولنا بتدوّر على إيه وإحنا ندوّرلك.'}</p>
+      <p className="sx-sub">{l.length ? 'قطع منشورة على تِلاد، بالمساحة والمطلوب دفعه والمتبقي للجهاز.' : 'مفيش قطع منشورة هنا دلوقتي. قولنا بتدوّر على إيه وإحنا ندوّرلك.'}</p>
+      {l.length > 0 && (() => { const ps = l.map((p) => Number(p.paid)).filter((n) => n > 0), last = Math.max(...l.map((p) => Date.parse(p.mod) || 0)), dt = new Date(last).toLocaleDateString('en-GB', { timeZone: 'Africa/Cairo' });
+        const rng = (a, b, u) => (a === b ? <><span className="num">{fmt(a)}</span>{u}</> : <>من <span className="num">{fmt(a)}</span> لـ<span className="num">{fmt(b)}</span>{u}</>);
+        return (<dl className="sx-facts">
+          <div><dt>قطع معروضة</dt><dd className="num">{l.length}</dd></div>
+          {areas.length ? <div><dt>المساحة</dt><dd>{rng(areas[0], areas[areas.length - 1], ' م²')}</dd></div> : null}
+          {ps.length ? <div><dt>المطلوب دفعه</dt><dd>{rng(Math.min(...ps), Math.max(...ps), ' ج.م')}</dd></div> : null}
+          <div><dt>آخر تحديث</dt><dd className="num">{dt}</dd></div>
+        </dl>); })()}
       {l.length > 0 && <div className="sx-list">{l.map((p) => <PlotRow key={p.id} p={p} />)}</div>}
       <div className="sx-cta"><Link className="sx-btn pri" href={`/?zone=${k.z.slug}&d=${k.d || 'u'}`}>{l.length ? 'قارن وفلتر على الموقع' : 'دوّرلي على قطعة'}</Link>
         <a className="sx-btn wa" data-wl={`district||district_page|${k.z.name}|${k.d || ''}`} href={waLink(`السلام عليكم، بدوّر على أرض ${k.d ? 'في الحي ' + k.d + ' · ' : 'غير مخصصة في '}${k.z.name}.`)} target="_blank" rel="noopener">واتساب</a></div>
