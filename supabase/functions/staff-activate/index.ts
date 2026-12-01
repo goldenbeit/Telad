@@ -29,11 +29,11 @@ Deno.serve(async (req) => {
   const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
   const { data: s } = await db.from('staff').select('id, user_id, active, code_hash, code_expires, code_tries').eq('phone', phone).maybeSingle();
   if (!s || !s.active || !s.code_hash || !s.code_expires || new Date(s.code_expires) < new Date()) return reply({ error: 'invalid' }, 400);
-  if ((await sha256(code)) !== s.code_hash) {
-    const tries = (s.code_tries || 0) + 1;
-    await db.from('staff').update(tries >= 5 ? { code_tries: 0, code_hash: null, code_expires: null } : { code_tries: tries }).eq('id', s.id);
-    return reply({ error: tries >= 5 ? 'locked' : 'invalid' }, 400);
-  }
+  // 1/12: every attempt is counted first, in one step in the database (public._staff_try), so many attempts sent at
+  // the same moment cannot get past the 5 tries. The 5th try clears the code there.
+  const { data: tries, error: tryErr } = await db.rpc('_staff_try', { p_id: s.id });
+  if (tryErr || tries == null) return reply({ error: 'invalid' }, 400);
+  if ((await sha256(code)) !== s.code_hash) return reply({ error: tries >= 5 ? 'locked' : 'invalid' }, 400);
   if (s.user_id) {
     const { data: owner } = await db.from('admins').select('user_id').eq('user_id', s.user_id).maybeSingle();
     if (owner) return reply({ error: 'invalid' }, 400);

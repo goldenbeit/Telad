@@ -329,8 +329,18 @@
 
 ### ✅ قفل 4 دوال مساعدة على الزوار (اتنفذ 24/11، migration `20261149_lock_helpers`)
 - `_acting` و`_can_listings` و`_mgr_blocked` و`_viewer_uid` اتقفلوا على الزوار (`anon` و`public`). التلاتة غير `_can_listings` اتقفلوا على الفريق كمان. `_can_listings` فضلت للفريق، وقاعدة "admins read allocation letters" بقت `to authenticated`.
-- الدوال الكبيرة اللي بتستخدمهم شغالة عادي (security definer). المكشوف للزوار دلوقتي التلات فورمات (`submit_offer` و`submit_request` و`submit_service_request`) و`wa_log` (25/11) و`plot_sold_info` (28/11) و`stat_log` (30/11)، وده مقصود.
+- الدوال الكبيرة اللي بتستخدمهم شغالة عادي (security definer). المكشوف للزوار دلوقتي (وكمان `_upload_ok` عشان قاعدة الرفع، 1/12) التلات فورمات (`submit_offer` و`submit_request` و`submit_service_request`) و`wa_log` (25/11) و`plot_sold_info` (28/11) و`stat_log` (30/11)، وده مقصود.
 - **أي دالة مساعدة جديدة (`_...`):** اقفلها `from public, anon, authenticated` إلا لو قاعدة RLS محتاجاها.
+
+### ✅ مراجعة الأمان (1/12، migration `20261157_security_hardening`)
+- **الجدول `listings` للزوار بأعمدة محددة بس** (column grant): `id, code, state, zone, district, neighborhood, block, area_orig, area_final, facade, view_type, price, paid, remaining, inst_left, allocated, on_list, check_paid, stage, pay, published_at, created_at, touched_at, map_card, import_id`. الوصف (كان فيه أرقام تليفونات في 5 قطع منشورة) والمستوى والملاحظات الداخلية مبقوش بيتقروا من برّه. **أي عمود جديد الموقع (`market-ui.js` أو `public-data.js`) هيقراه لازم يتضاف للـgrant، وإلا القراية كلها هتفشل والموقع يبان فاضي.**
+- حد أقصى للموقع كله في الساعة: 100 طلب شراء (`submit_request`)، و60 عرض (`submit_offer`)، و300 رفع صور على `incoming/` (`_upload_ok()` في قاعدة "visitors upload offer photos"). الخطأ `site_busy` وليه رسالة في `ERR` و`svcErr`. الخدمات عليها 100 من قبل كده.
+- `staff-activate`: المحاولة بتتعد الأول في القاعدة (`_staff_try`، للـservice_role بس) قبل مقارنة الكود، فالمحاولات المتزامنة متعدّيش الـ5.
+- اتشالت صلاحيات الزوار والفريق المباشرة من 8 جداول داخلية (`listing_removals`، `price_bands`، `price_ranges`، `push_*`، `service_log`). كانت مقفولة بالـRLS أصلًا.
+- هيدرز أمان في `next.config.mjs`: `X-Frame-Options: SAMEORIGIN` و`frame-ancestors 'self'` (محدش يحط الموقع جوه frame)، و`nosniff`، و`Referrer-Policy`.
+- **اتجرب:** حساب برّه الفريق رفض في 55 عملية، وجونيور وهمي رفض في 45 عملية فوق دوره، وكود خبيث في كل الخانات اتعرض كنص في 5 أدوار. الدوال القديمة اللي مش مستخدمة (`admin_requests`، `desk_ranges`…) فضلت (عليها صلاحيات، ومسحها مش مستاهل المخاطرة).
+- **عطل اتصلّح معاها:** `MOVE_ROLE` في `desk-ui.js` اتمسح بالغلط 22/11 (commit النطاق السعري)، فالأدمن والـGM والسوبر كانوا بيفتحوا أي طلب مفتوح يلاقوا الشاشة فاضية. رجع 1/12.
+- **على صاحب المشروع:** Leaked password protection، وقفل `Allow new users to sign up`، و2FA على Supabase وVercel وGitHub.
 
 ### ✅ حاسبة التقنين (اتنفذ 24/11، migration `20261151_calc_plots`)
 - تبويب **"حاسبة التقنين"** للتيم ليدر فما فوق (`canReview` في الواجهة، و`_can_price_review` في القاعدة). مبتغيّرش أي حاجة في القطع.
@@ -423,7 +433,7 @@
 
 ### الـ migrations
 - **المرجع هو القاعدة الحقيقية، مش الملفات.** كلها اتطبقت بـ`apply_migration` (Supabase MCP) مباشرة، مش `supabase db push`.
-- الريبو فيه 53 ملف والقاعدة فيها 70 (آخرها `site_stats` = ملف `20261156_site_stats.sql`، وقبلها `map_side_arrow` و`map_zoom_feature` = ملفات `20261155` و`20261154`، وقبلهم `sold_plot_page` = ملف `20261153_sold_plot_page.sql`، وقبلها `wa_clicks` = ملف `20261152_wa_clicks.sql`، وقبلها `calc_plots` = ملف `20261151_calc_plots.sql`؛ ملف `20261147_plot_map.sql` = `plot_map` + `plot_map_area`؛ ملف `20261146_excel_import.sql` = `excel_import` + `excel_import_desc` + `excel_import_owner` + `excel_import_publish`؛ `seller_offers` و`seller_offers_grants` في ملف `20261124_seller_offers.sql`، وقبله `gm_plots_view`؛ ملف `20261143_price_bands.sql` = `price_bands` + `price_bands_request_unit`؛ ملف `20261138_push.sql` = `push` + `push_lockdown`؛ ملف `20261135_private_photos.sql` = `private_photos` + `private_photos_team_check`؛ ملف `20261132_hold_and_phone2.sql` = `hold_and_phone2` + `hold_old_plots`): ملف واحد في الأيام الأولى كان بيتطبّق على كذا خطوة (مثلًا `20261114_buyer_desk` = 6 migrations في القاعدة). وممكن الملفات القديمة تبقى مختلفة شوية عن اللي اتطبق.
+- الريبو فيه 54 ملف والقاعدة فيها 71 (آخرها `security_hardening` = ملف `20261157_security_hardening.sql`، وقبلها `site_stats` = ملف `20261156_site_stats.sql`، وقبلها `map_side_arrow` و`map_zoom_feature` = ملفات `20261155` و`20261154`، وقبلهم `sold_plot_page` = ملف `20261153_sold_plot_page.sql`، وقبلها `wa_clicks` = ملف `20261152_wa_clicks.sql`، وقبلها `calc_plots` = ملف `20261151_calc_plots.sql`؛ ملف `20261147_plot_map.sql` = `plot_map` + `plot_map_area`؛ ملف `20261146_excel_import.sql` = `excel_import` + `excel_import_desc` + `excel_import_owner` + `excel_import_publish`؛ `seller_offers` و`seller_offers_grants` في ملف `20261124_seller_offers.sql`، وقبله `gm_plots_view`؛ ملف `20261143_price_bands.sql` = `price_bands` + `price_bands_request_unit`؛ ملف `20261138_push.sql` = `push` + `push_lockdown`؛ ملف `20261135_private_photos.sql` = `private_photos` + `private_photos_team_check`؛ ملف `20261132_hold_and_phone2.sql` = `hold_and_phone2` + `hold_old_plots`): ملف واحد في الأيام الأولى كان بيتطبّق على كذا خطوة (مثلًا `20261114_buyer_desk` = 6 migrations في القاعدة). وممكن الملفات القديمة تبقى مختلفة شوية عن اللي اتطبق.
 - **ممنوع `supabase db push` أو `reset`.**
 - قبل تعديل أي دالة، اقرا تعريفها من القاعدة: `pg_get_functiondef`.
 - `desk_act` ضخمة (~27 ألف حرف). أي تعديل يبقى **patch**: اقرا التعريف الحالي، و`replace` لنص معين مع تحقق إنه اتلقى **مرة واحدة بالظبط** (وإلا exception)، وبعدين `execute`. الأمثلة في آخر 6 ملفات. **لو كتبتها من ملف قديم هتمسح كل التعديلات اللي بعده.**
