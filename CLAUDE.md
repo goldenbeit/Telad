@@ -329,7 +329,7 @@
 
 ### ✅ قفل 4 دوال مساعدة على الزوار (اتنفذ 24/11، migration `20261149_lock_helpers`)
 - `_acting` و`_can_listings` و`_mgr_blocked` و`_viewer_uid` اتقفلوا على الزوار (`anon` و`public`). التلاتة غير `_can_listings` اتقفلوا على الفريق كمان. `_can_listings` فضلت للفريق، وقاعدة "admins read allocation letters" بقت `to authenticated`.
-- الدوال الكبيرة اللي بتستخدمهم شغالة عادي (security definer). المكشوف للزوار دلوقتي (وكمان `_upload_ok` عشان قاعدة الرفع، 1/12) التلات فورمات (`submit_offer` و`submit_request` و`submit_service_request`) و`wa_log` (25/11) و`plot_sold_info` (28/11) و`stat_log` (30/11)، وده مقصود.
+- الدوال الكبيرة اللي بتستخدمهم شغالة عادي (security definer). المكشوف للزوار دلوقتي (وكمان `_upload_ok` عشان قاعدة الرفع، 1/12) التلات فورمات (`submit_offer` و`submit_request` و`submit_service_request`) و`wa_log` (25/11) و`plot_sold_info` (28/11) و`stat_log` (30/11) و`offer_nb_blocks` (1/12)، وده مقصود.
 - **أي دالة مساعدة جديدة (`_...`):** اقفلها `from public, anon, authenticated` إلا لو قاعدة RLS محتاجاها.
 
 ### ✅ مراجعة الأمان (1/12، migration `20261157_security_hardening`)
@@ -377,6 +377,13 @@
   - صفحة الحي فيها 4 خانات فوق القطع (`.sx-facts`): قطع معروضة، والمساحة، والمطلوب دفعه (من/لـ)، وآخر تحديث (بيوم القاهرة). اتعمدت من صورة قبل/بعد 1/12.
 - **`/llms.txt`** (25/11، `app/llms.txt/route.js`): ملخص للموقع لأدوات الذكاء الاصطناعي، مش متربط من أي صفحة. الكلام من اللي على الموقع بس، والأعداد واللينكات من القطع المنشورة (5 دقايق).
 - **الجاي (مستني):** صفحة "دليل التقنين" (أسئلة وأجوبة، مسودة يراجعها من غير اختراع، ومستنية بنود التقنين الـ3)، ونص مقدمة لكل حي لو صاحب المشروع كتبه، وتقرير أسعار شهري لو وافق.
+
+### ✅ تعديلات فورم "اعرض قطعتك" (1/12، طلب صاحب المشروع بـ"نفذ")
+- **شيك التقنين (غير المخصصة):** "مش على الكشف" ← سؤال "شيك التقنين مدفوع؟" مبيظهرش، والشيك بيتحط في المتبقي لوحده (`O.chk = 'unpaid'`، و`check_paid = false`). "على الكشف" ← السؤال بيظهر: مدفوع = مش في المتبقي، ومش مدفوع = في المتبقي. نفس القاعدة في شاشة التعديل في الداشبورد (`editBody`/`editCalc`/`editPayload` و`tg1`).
+- **"المطلوب دفعه"** في الصفحة التانية: إطار كهرماني تقيل وخلفية فاتحة ونبضة خفيفة، وسهم بيتحرك ناحية الخانة لحد ما البائع يكتب المبلغ (`.pbox.pbig` و`.parrow` في `globals.css`، والكلاس `filled`).
+- **مكان القطعة المخصصة:** الحي والمجاورة ورقم القطعة إجباري. البلوك إجباري لو المجاورة في المخطط فيها بلوكات (`offer_nb_blocks()` مفتوحة للزوار، migration `20261158_offer_nb_blocks`، بترجّع `{"حي|مجاورة": true}` بس من غير أي أرقام قطع). كل المجاورات اللي في المخطط فيها بلوكات؛ الأحياء اللي مش في المخطط (22 و35) البلوك فيها اختياري. لو الدالة فشلت، البلوك بيفضل اختياري.
+- **الصور للمخصصة:** صورة القطعة اتشالت، والمطلوب صورة واحدة إجباري: "إخطار التخصيص"، أو "إخطار الاستلام" لو القطعة مستلمة (`noticeName()`). بتترفع على `allocation-letters` زي جواب التخصيص القديم. غير المخصصة مفيهاش صور زي ما هي.
+- **أداة تقرا الخطاب وتراجعه بالذكاء الاصطناعي: اتأجلت بقرار صاحب المشروع (1/12)** (محتاجة Claude API مدفوع بالاستخدام).
 
 ### ✅ فلتر المساحة في الموقع (1/12، طلب صاحب المشروع)
 - في شاشة "الفلاتر" على الموقع: شرائح الجهاز 209 / 276 / 350 / 400 / 450 / 500 + **"أخرى"** (أي مساحة مش من الشرائح). متعدد الاختيار. المساحة = المساحة بعد التقنين، ولو مش موجودة أصل المساحة (`areaOf`). `AREAS` و`areaKey` و`F.area` في `market-ui.js`.
@@ -433,7 +440,7 @@
 
 ### الـ migrations
 - **المرجع هو القاعدة الحقيقية، مش الملفات.** كلها اتطبقت بـ`apply_migration` (Supabase MCP) مباشرة، مش `supabase db push`.
-- الريبو فيه 54 ملف والقاعدة فيها 71 (آخرها `security_hardening` = ملف `20261157_security_hardening.sql`، وقبلها `site_stats` = ملف `20261156_site_stats.sql`، وقبلها `map_side_arrow` و`map_zoom_feature` = ملفات `20261155` و`20261154`، وقبلهم `sold_plot_page` = ملف `20261153_sold_plot_page.sql`، وقبلها `wa_clicks` = ملف `20261152_wa_clicks.sql`، وقبلها `calc_plots` = ملف `20261151_calc_plots.sql`؛ ملف `20261147_plot_map.sql` = `plot_map` + `plot_map_area`؛ ملف `20261146_excel_import.sql` = `excel_import` + `excel_import_desc` + `excel_import_owner` + `excel_import_publish`؛ `seller_offers` و`seller_offers_grants` في ملف `20261124_seller_offers.sql`، وقبله `gm_plots_view`؛ ملف `20261143_price_bands.sql` = `price_bands` + `price_bands_request_unit`؛ ملف `20261138_push.sql` = `push` + `push_lockdown`؛ ملف `20261135_private_photos.sql` = `private_photos` + `private_photos_team_check`؛ ملف `20261132_hold_and_phone2.sql` = `hold_and_phone2` + `hold_old_plots`): ملف واحد في الأيام الأولى كان بيتطبّق على كذا خطوة (مثلًا `20261114_buyer_desk` = 6 migrations في القاعدة). وممكن الملفات القديمة تبقى مختلفة شوية عن اللي اتطبق.
+- الريبو فيه 55 ملف والقاعدة فيها 72 (آخرها `offer_nb_blocks` = ملف `20261158_offer_nb_blocks.sql`، وقبلها `security_hardening` = ملف `20261157_security_hardening.sql`، وقبلها `site_stats` = ملف `20261156_site_stats.sql`، وقبلها `map_side_arrow` و`map_zoom_feature` = ملفات `20261155` و`20261154`، وقبلهم `sold_plot_page` = ملف `20261153_sold_plot_page.sql`، وقبلها `wa_clicks` = ملف `20261152_wa_clicks.sql`، وقبلها `calc_plots` = ملف `20261151_calc_plots.sql`؛ ملف `20261147_plot_map.sql` = `plot_map` + `plot_map_area`؛ ملف `20261146_excel_import.sql` = `excel_import` + `excel_import_desc` + `excel_import_owner` + `excel_import_publish`؛ `seller_offers` و`seller_offers_grants` في ملف `20261124_seller_offers.sql`، وقبله `gm_plots_view`؛ ملف `20261143_price_bands.sql` = `price_bands` + `price_bands_request_unit`؛ ملف `20261138_push.sql` = `push` + `push_lockdown`؛ ملف `20261135_private_photos.sql` = `private_photos` + `private_photos_team_check`؛ ملف `20261132_hold_and_phone2.sql` = `hold_and_phone2` + `hold_old_plots`): ملف واحد في الأيام الأولى كان بيتطبّق على كذا خطوة (مثلًا `20261114_buyer_desk` = 6 migrations في القاعدة). وممكن الملفات القديمة تبقى مختلفة شوية عن اللي اتطبق.
 - **ممنوع `supabase db push` أو `reset`.**
 - قبل تعديل أي دالة، اقرا تعريفها من القاعدة: `pg_get_functiondef`.
 - `desk_act` ضخمة (~27 ألف حرف). أي تعديل يبقى **patch**: اقرا التعريف الحالي، و`replace` لنص معين مع تحقق إنه اتلقى **مرة واحدة بالظبط** (وإلا exception)، وبعدين `execute`. الأمثلة في آخر 6 ملفات. **لو كتبتها من ملف قديم هتمسح كل التعديلات اللي بعده.**
