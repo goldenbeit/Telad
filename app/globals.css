@@ -613,6 +613,14 @@ textarea.inp{min-height:88px;resize:vertical}
 .mbd div{display:grid;gap:1px;background:var(--bg);border-radius:10px;padding:7px 10px;font-size:10.5px;color:var(--muted)}
 .mbd b{font-size:12.5px;color:var(--ink)}.mbd .late b{color:var(--rem)}
 .mrem{border:1px solid var(--line);border-radius:14px;padding:9px 11px}
+.maob{display:grid;gap:5px;background:var(--bg);border:1px dashed #E9C98F;border-radius:12px;padding:8px 11px}
+.maob label{font-size:11.5px;color:var(--muted)}
+.maob-in{display:flex;align-items:center;gap:6px;max-width:170px}
+.maob-in input{flex:1;min-width:0;border:1.5px solid var(--line);background:#FFFFFF;border-radius:9px;padding:6px 9px;min-height:36px;font-size:13.5px;direction:ltr;text-align:right}
+.maob-in input:focus{outline:none;border-color:var(--accent)}
+.maob-in i{font-style:normal;font-size:12px;color:var(--muted)}
+.maob .afwarn{margin:0;font-size:11px}
+.chip:disabled{opacity:.35}
 .mrem-h{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:13px}
 .mrem-h small{font-weight:400;color:var(--muted);font-size:10.5px}
 .mrem-i{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:5px 0;border-top:1px solid #F2EDE3}
