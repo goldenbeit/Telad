@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { ZONES, SITE, WA, waLink } from '@/lib/public-data';
 import WaTrack from './WaTrack';
+import GA from './GA';
 
 export function JsonLd({ data }) {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, '\\u003c') }} />;
@@ -9,7 +10,7 @@ export function JsonLd({ data }) {
 
 export function crumbsLd(items) {
   return { '@context': 'https://schema.org', '@type': 'BreadcrumbList',
-    itemListElement: items.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: SITE + (c.href || '') })) };
+    itemListElement: items.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: c.href && c.href !== '/' ? SITE + c.href : SITE })) };
 }
 
 export default function SeoShell({ crumbs = [], close, closeLabel, children }) {
@@ -31,6 +32,7 @@ export default function SeoShell({ crumbs = [], close, closeLabel, children }) {
       )}
       <main className="sx-main">{children}</main>
       <WaTrack />
+      <GA />
       <footer className="sx-foot">
         {ZONES.map((z) => (
           <div key={z.slug}>

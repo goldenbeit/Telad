@@ -4,13 +4,15 @@ import { getPlots, ZONES, SITE, plotPath } from '@/lib/public-data';
 export const revalidate = 300;
 
 export default async function sitemap() {
+  // 1/12 (SEO audit): lastmod is the real last change: a plot's own, and for an area or district the latest of its plots.
   const plots = await getPlots(), now = new Date();
-  const has = (z, d) => plots.some((p) => p.zone === z.name && (d ? p.alloc && p.district === d : !p.alloc));
-  const out = [{ url: SITE + '/', lastModified: now, changeFrequency: 'daily', priority: 1 }];
+  const at = (l) => (l.length ? new Date(Math.max(...l.map((p) => Date.parse(p.mod) || 0))) : now);
+  const inD = (z, d) => plots.filter((p) => p.zone === z.name && (d ? p.alloc && p.district === d : !p.alloc));
+  const out = [{ url: SITE, lastModified: at(plots), changeFrequency: 'daily', priority: 1 }];
   ZONES.forEach((z) => {
-    out.push({ url: `${SITE}/${z.slug}`, lastModified: now, changeFrequency: 'daily', priority: 0.8 });
-    [...z.districts, null].forEach((d) => { if (has(z, d)) out.push({ url: `${SITE}/${z.slug}/${d || 'unallocated'}`, lastModified: now, changeFrequency: 'daily', priority: 0.7 }); });
+    out.push({ url: `${SITE}/${z.slug}`, lastModified: at(plots.filter((p) => p.zone === z.name)), changeFrequency: 'daily', priority: 0.8 });
+    [...z.districts, null].forEach((d) => { const l = inD(z, d); if (l.length) out.push({ url: `${SITE}/${z.slug}/${d || 'unallocated'}`, lastModified: at(l), changeFrequency: 'daily', priority: 0.7 }); });
   });
-  plots.forEach((p) => out.push({ url: SITE + plotPath(p), lastModified: p.at ? new Date(p.at) : now, changeFrequency: 'weekly', priority: 0.6 }));
+  plots.forEach((p) => out.push({ url: SITE + plotPath(p), lastModified: p.mod ? new Date(p.mod) : now, changeFrequency: 'weekly', priority: 0.6 }));
   return out;
 }

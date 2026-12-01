@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import SeoShell, { JsonLd, crumbsLd } from '@/components/SeoShell';
 import { PlotCard, PlotRow } from '@/components/PlotBits';
-import { getPlot, getSoldPlot, getPlots, getPlotSvg, SITE, fmt, areaOf, plotTitle, plotDesc, zoneSlugOf, districtPath, plotPath, waLink, STAGE_TXT } from '@/lib/public-data';
+import { getPlot, getSoldPlot, getPlots, getPlotSvg, SITE, fmt, areaOf, plotTitle, plotDocTitle, plotDesc, zoneSlugOf, districtPath, plotPath, waLink, STAGE_TXT } from '@/lib/public-data';
 
 export const revalidate = 300;
 
@@ -16,7 +16,7 @@ export async function generateMetadata({ params }) {
     return { title: s ? `القطعة ${s.code} اتباعت | تِلاد` : 'القطعة مش متاحة | تِلاد', robots: { index: false, follow: true } };
   }
   const t = plotTitle(p), d = plotDesc(p);
-  return { title: `${t} | تِلاد`, description: d, alternates: { canonical: plotPath(p) },
+  return { title: { absolute: plotDocTitle(p) }, description: d, alternates: { canonical: plotPath(p) },
     openGraph: { title: t, description: d, url: plotPath(p), siteName: 'تِلاد', locale: 'ar_EG', type: 'website' } };
 }
 

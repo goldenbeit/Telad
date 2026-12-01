@@ -1,17 +1,15 @@
-import Script from 'next/script';
 import Market from '@/components/Market';
 import HomeIndex from '@/components/HomeIndex';
+import GA from '@/components/GA';
 
-// Google Analytics 4 (25/11): on the public site only, never on /admin.
-const GA = 'G-3HWDVQZTQB';
 export const revalidate = 300;
+// 1/12: the home page is written without a final slash everywhere (canonical, sitemap, schema), as Next.js prints it
 export const metadata = { alternates: { canonical: '/' } };
 
 export default function Home() {
   return (
     <>
-      <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA}`} strategy="afterInteractive" />
-      <Script id="ga" strategy="afterInteractive">{`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('js',new Date());gtag('config','${GA}');`}</Script>
+      <GA />
       {/* hides the crawlable list (HomeIndex) at once in a browser that runs scripts, before it can flash on screen */}
       <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js-site')" }} />
       <Market />

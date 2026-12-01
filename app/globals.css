@@ -856,6 +856,7 @@ textarea.inp{min-height:88px;resize:vertical}
 
 /* ---------- SEO pages (25/11): /plot/[code], /[zone], /[zone]/[district], 404, and the home page's crawlable index ---------- */
 .js-site #seo-index{display:none}
+.js-site .ssr-band{display:none}
 .sx{max-width:640px;margin:0 auto;padding:0 0 32px;background:var(--surface);min-height:100vh}
 .sx-index{min-height:0;border-top:1px solid var(--line)}
 .sx-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;background:var(--night);padding:14px var(--gr) 12px var(--gl);border-bottom:2px solid var(--accent)}
