@@ -73,12 +73,13 @@ Deno.serve(async (req) => {
   content.push({ type: 'text', text: `The message text:\n<message>\n${text || '(no text, photos only)'}\n</message>` });
 
   const direct = key.startsWith('sk-ant-');
-  const client = direct ? new Anthropic({ apiKey: key })
-    : new Anthropic({ apiKey: key, authToken: key, baseURL: (Deno.env.get('ANTHROPIC_BASE_URL') || 'https://api.mwapi.dev').trim() });
   // deno-lint-ignore no-explicit-any
   const log = (ok: boolean, u: any, note: string, model = MODEL) =>
     db.rpc('desk_ai_log', { p: { model, input: u?.input_tokens ?? 0, output: u?.output_tokens ?? 0, cache_read: u?.cache_read_input_tokens ?? 0, cache_write: u?.cache_creation_input_tokens ?? 0, ok, note } });
   try {
+    // the reseller takes the key as x-api-key or as a Bearer token: send both
+    const client = direct ? new Anthropic({ apiKey: key })
+      : new Anthropic({ apiKey: key, baseURL: (Deno.env.get('ANTHROPIC_BASE_URL') || 'https://api.mwapi.dev').trim(), defaultHeaders: { Authorization: 'Bearer ' + key } });
     // deno-lint-ignore no-explicit-any
     const base: any = { model: MODEL, max_tokens: 16000, system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }], messages: [{ role: 'user', content }] };
     // A reseller may not accept every API option: try the full request, then without the beta extras, then plain JSON in the prompt.
