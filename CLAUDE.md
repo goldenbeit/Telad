@@ -405,6 +405,14 @@
 - آخر صفحة السعر في "اعرض قطعتك" (`summaryHTML` في `market-ui.js`، CSS `.cpn-*` في `globals.css`): هيدر كحلي فيه "تِلاد" و"الكود بيتحدد بعد الإرسال" والمكان (المجاورة والبلوك، ورقم القطعة "لفريق تِلاد بس") وشارات الحالة (مخصصة/مستلمة/مستكملة/الأقساط خالصة، أو الكشف والشيك لغير المخصصة) والواجهة؛ وبعده المساحة وأصل المساحة وسعر المتر؛ وخط تقطيع؛ والمطلوب دفعه والمتبقي وبنوده والسعر الكلي؛ وسطور: اللي اتدفع للجهاز قبل كده، وأول/آخر قسط مستحق، ومهلة البناء.
 - **الخريطة المصغرة** بتظهر بس لو الحي والمجاورة والبلوك ورقم القطعة متطابقين مع المخطط بالظبط (تطابق واحد، مش "تحتاج مراجعة"، والمساحة في حدود 10%). `offer_map_preview(p)` (migration `20261160`، مفتوحة للزوار) بترجّع الرسمة بس (نفس `_map_svg`) من غير أي رقم. **حماية من سحب المخطط:** حد أقصى 200 سؤال في الساعة للموقع كله (`map_preview_log`، مقفول على الكل)، وبعده الكوبون بيظهر من غير خريطة. الفورم بيسأل مرة واحدة لكل بيانات (`MAPC`/`mapKey`/`mapPrev`).
 
+### ✅ استيراد القطع من جروب واتساب السيلز (2/12، بـ"نفذ كله" من صاحب المشروع، migration `20261162_wa_import` + Edge Function `wa-read`)
+- تبويب **"رفع شيت"** ← "ارفع قطع من جروب واتساب" ← ملف الـExport زي ما الواتساب طلّعه (zip بالصور، أو `.txt` لوحده). **الملف بيتفتح في المتصفح** (`openZip` في `xlsx-read.js` من غير مكتبات)، ومش بيترفع غير صور القطع اللي هتنزل.
+- **القراية** في `lib/wa-read.js` (`parseChat` آيفون وأندرويد عربي وإنجليزي، و`buildPlots`، و`extract` بالقواعد، و`toRow`). الاختبارات: `node scripts/wa-read.test.mjs`. كل رسالة قطعة = كابشن الصورة غالبًا؛ الصورة لوحدها بتروح لأقرب رسالة قطعة من نفس المرسل في 10 دقايق؛ رسالة فيها سعر بس بعد قطعة من غير سعر بتكمّلها (الـForwarded). الصورة الأولى "الإخطار" والتانية "الكروكي" (زرار ⇄ بدّل)، وصور ملهاش قطعة بتتربط بإيده.
+- **شاشة المراجعة** (`vWav`/`waCard`/`vWaEdit` في `desk-ui.js`): الفترة (من/لـ، والافتراضي من آخر رسالة اترفعت `desk_wa_last`)، والأعداد، وفلتر، وكارت لكل قطعة بصورها والبيانات والسيلز ومطابقة المخطط والناقص والمكرر ونص الرسالة، و"عدّل البيانات". `desk_wa_meta` على السيرفر: اترفعت قبل كده (`listing_private.src_ref` = `wa:<وقت>|<المرسل>`)، والسيلز (`_wa_sales`: برقم المرسل في `staff.phone`، ولو مشرف مربوط بسينيور ← السينيور، وإلا بالتوقيع `_wa_key`/`_wa_skel`)، والمخطط (`_map_find`).
+- **الرفع:** الصور مصغّرة (1600px) على `team/wa-*.jpg` في `allocation-letters` و`listing-photos` (قاعدة "team uploads import photos": الفريق بس، ومش بتتعد على حد رفع الزوار) ← `desk_import` بـ`dest = 'sales'` وsales_id لكل قطعة (اللي ملوش سيلز ← التيم ليدر). `desk_import` بقت بتاخد `letter`/`photo`/`src_ref`، و`_imp_listing` بتحفظ بنود المتبقي (`items`، `inst_v`، `comp_paid`، `via = 'whatsapp'`). `listing_imports.src = 'wa'` و`wa_last`.
+- **Claude** (اختياري، زرار في كل كارت + "اقرا المختارة"): Edge Function `wa-read` (verify_jwt) ← `desk_ai_begin` (التيم ليدر فما فوق، وحد 400 في اليوم) ← Claude (`CLAUDE_MODEL` أو `claude-opus-5-5`، structured outputs، fallbacks "default") ← `desk_ai_log` في `ai_calls` (التوكنز). بيصنّف الصور ويقرا الإخطار من غير أسماء ولا رقم قومي، وبيملا الناقص بس ومبيغيّرش حاجة مكتوبة، والاختلاف بين الرسالة والإخطار بيظهر "اختلاف في...". المفتاح `ANTHROPIC_API_KEY` في أسرار Supabase (صاحب المشروع ضافه 2/12). **لحد 2/12 متجربش بالمفتاح الحقيقي** (الفانكشن اتأكد إنها شغالة وبترفض اللي برّه الفريق).
+- على أول Export حقيقي (23/11–1/12، من غير صور): 64 قطعة، 13 كاملة، والباقي أغلبه ناقص البلوك أو رقم القطعة.
+
 ### ✅ فلتر المساحة في الموقع (1/12، طلب صاحب المشروع)
 - في شاشة "الفلاتر" على الموقع: شرائح الجهاز 209 / 276 / 350 / 400 / 450 / 500 + **"أخرى"** (أي مساحة مش من الشرائح). متعدد الاختيار. المساحة = المساحة بعد التقنين، ولو مش موجودة أصل المساحة (`areaOf`). `AREAS` و`areaKey` و`F.area` في `market-ui.js`.
 
@@ -438,13 +446,6 @@
 
 ## 6) المهام الجاية بالترتيب
 
-**🔜 استيراد القطع من جروب واتساب السيلز (اتفقنا 2/12، مستني ملف Export منه):**
-- الطلب الأصلي في ملف من صاحب المشروع ("telad-whatsapp-import-prompt"): يرفع Export الشات (zip بالصور) ← القطع تطلع مسودات ← مراجعة.
-- **اتفقنا على:** مش نظام جديد. ملف الواتساب يبقى مصدر تاني في تبويب **"رفع شيت"** (نفس الفحص والمكرر والنطاق و"تنزل فين"). القطع تروح **توثيق عند السيلز اللي بعتها** (التوقيع أو اسم المرسل ← اسمه في الفريق، زي شيت 18/11). المطابقة مع المخطط تحسم العنوان. الـzip يتفك في المتصفح من غير مكتبات. صورة الإخطار والكروكي **خاصين للفريق بس** (`allocation-letters` و`listing-photos`).
-- **المراحل:** (1) قراءة الشات وربط الصور بالرسايل (نفس المرسل، قريبة في الوقت) وقواعد النص، من غير ذكاء اصطناعي، ويتورّى له على Export حقيقي. (2) Claude يفرّق الإخطار من الكروكي ويقرا الإخطار، يتجرب على 10–20 قطعة الأول (الدقة والتكلفة). التكلفة والموديل يتقرروا في الآخر.
-- **مفتاح Claude:** صاحب المشروع ضافه بنفسه 2/12 في Supabase ← Edge Functions ← Secrets باسم `ANTHROPIC_API_KEY`. **لسه متجربش ومش مستخدم في أي كود.** أول خطوة لما نبني: تجربة صغيرة تتأكد إنه شغال. الكود اللي يكلّم Claude يبقى Edge Function (المفتاح عمره ما يوصل للمتصفح). ممنوع المفتاح في الشات أو الكود.
-- الـExport فيه أرقام بائعين: يتشغل عليه في الـscratchpad بس، **ومش في الريبو** (public).
-
 **⏳ مستني رد صاحب المشروع (اتكتب له 24-25/11، متنفذش من غير رده):**
 - **بنود التقنين الـ6** (ملف PDF "حساب التقنين: المعادلة المعتمدة والبنود المستنية قرار"، 24/11):
   1. التنازل: يتشال من الفورم وشاشة التعديل والـ141 قطعة المحفوظة؟ (قال "مش بيتحسب أصلًا"، ومستني "نفذ").
@@ -467,7 +468,7 @@
 
 ### الـ migrations
 - **المرجع هو القاعدة الحقيقية، مش الملفات.** كلها اتطبقت بـ`apply_migration` (Supabase MCP) مباشرة، مش `supabase db push`.
-- الريبو فيه 58 ملف والقاعدة فيها 75 (آخرها `ask_full_path` = ملف `20261161_ask_full_path.sql`، وقبلها `offer_map_preview` = ملف `20261160_offer_map_preview.sql`، وقبلها `offer_nb_tiers` = ملف `20261159_offer_nb_tiers.sql`، وقبلها `offer_nb_blocks` = ملف `20261158_offer_nb_blocks.sql`، وقبلها `security_hardening` = ملف `20261157_security_hardening.sql`، وقبلها `site_stats` = ملف `20261156_site_stats.sql`، وقبلها `map_side_arrow` و`map_zoom_feature` = ملفات `20261155` و`20261154`، وقبلهم `sold_plot_page` = ملف `20261153_sold_plot_page.sql`، وقبلها `wa_clicks` = ملف `20261152_wa_clicks.sql`، وقبلها `calc_plots` = ملف `20261151_calc_plots.sql`؛ ملف `20261147_plot_map.sql` = `plot_map` + `plot_map_area`؛ ملف `20261146_excel_import.sql` = `excel_import` + `excel_import_desc` + `excel_import_owner` + `excel_import_publish`؛ `seller_offers` و`seller_offers_grants` في ملف `20261124_seller_offers.sql`، وقبله `gm_plots_view`؛ ملف `20261143_price_bands.sql` = `price_bands` + `price_bands_request_unit`؛ ملف `20261138_push.sql` = `push` + `push_lockdown`؛ ملف `20261135_private_photos.sql` = `private_photos` + `private_photos_team_check`؛ ملف `20261132_hold_and_phone2.sql` = `hold_and_phone2` + `hold_old_plots`): ملف واحد في الأيام الأولى كان بيتطبّق على كذا خطوة (مثلًا `20261114_buyer_desk` = 6 migrations في القاعدة). وممكن الملفات القديمة تبقى مختلفة شوية عن اللي اتطبق.
+- الريبو فيه 59 ملف والقاعدة فيها 76 (آخرها `wa_import` = ملف `20261162_wa_import.sql`، وقبلها `ask_full_path` = ملف `20261161_ask_full_path.sql`، وقبلها `offer_map_preview` = ملف `20261160_offer_map_preview.sql`، وقبلها `offer_nb_tiers` = ملف `20261159_offer_nb_tiers.sql`، وقبلها `offer_nb_blocks` = ملف `20261158_offer_nb_blocks.sql`، وقبلها `security_hardening` = ملف `20261157_security_hardening.sql`، وقبلها `site_stats` = ملف `20261156_site_stats.sql`، وقبلها `map_side_arrow` و`map_zoom_feature` = ملفات `20261155` و`20261154`، وقبلهم `sold_plot_page` = ملف `20261153_sold_plot_page.sql`، وقبلها `wa_clicks` = ملف `20261152_wa_clicks.sql`، وقبلها `calc_plots` = ملف `20261151_calc_plots.sql`؛ ملف `20261147_plot_map.sql` = `plot_map` + `plot_map_area`؛ ملف `20261146_excel_import.sql` = `excel_import` + `excel_import_desc` + `excel_import_owner` + `excel_import_publish`؛ `seller_offers` و`seller_offers_grants` في ملف `20261124_seller_offers.sql`، وقبله `gm_plots_view`؛ ملف `20261143_price_bands.sql` = `price_bands` + `price_bands_request_unit`؛ ملف `20261138_push.sql` = `push` + `push_lockdown`؛ ملف `20261135_private_photos.sql` = `private_photos` + `private_photos_team_check`؛ ملف `20261132_hold_and_phone2.sql` = `hold_and_phone2` + `hold_old_plots`): ملف واحد في الأيام الأولى كان بيتطبّق على كذا خطوة (مثلًا `20261114_buyer_desk` = 6 migrations في القاعدة). وممكن الملفات القديمة تبقى مختلفة شوية عن اللي اتطبق.
 - **ممنوع `supabase db push` أو `reset`.**
 - قبل تعديل أي دالة، اقرا تعريفها من القاعدة: `pg_get_functiondef`.
 - `desk_act` ضخمة (~27 ألف حرف). أي تعديل يبقى **patch**: اقرا التعريف الحالي، و`replace` لنص معين مع تحقق إنه اتلقى **مرة واحدة بالظبط** (وإلا exception)، وبعدين `execute`. الأمثلة في آخر 6 ملفات. **لو كتبتها من ملف قديم هتمسح كل التعديلات اللي بعده.**
@@ -524,7 +525,7 @@
 - لازم `[hidden]{display:none!important}` في CSS الـ shadow root، وإلا الـ sheet المقفولة بتبلع اللمسات. اختبر بلمسات حقيقية مش `click()` بس.
 
 ### الكود والنشر
-- Next.js 15.5.28 (App Router) + React 19 + `@supabase/supabase-js`. **مفيش مكتبات تانية.**
+- Next.js 15.5.28 (App Router) + React 19 + `@supabase/supabase-js`. **مفيش مكتبات تانية** في الموقع (الـEdge Function `wa-read` بس بتستخدم `npm:@anthropic-ai/sdk`).
 - مفيش `.env`. `lib/supabase.js` فيه الرابط والمفتاح العام كقيمة افتراضية (آمن)، ومتغيرات Vercel بتغطّي عليهم. **`service_role` ممنوع في أي مكان.**
 - الـ commit: عنوان قصير بالإنجليزي بصيغة الأمر + نقط بتشرح التغيير للمستخدم + سطر Co-Authored-By.
 - **`git push origin main` = نشر على الموقع على طول.** قبل أي push:
