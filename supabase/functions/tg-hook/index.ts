@@ -145,7 +145,8 @@ async function onTick(c: Any) {
             if (p.letter) row.letter = await photo(p.letter.slice(2, -4));
             if (p.photo) row.photo = await photo(p.photo.slice(2, -4));
             const meta = { from_id: textRow.from_id, from_name: textRow.from_name, sig: p.f.sig || '' };
-            const [res] = await sql`select public._tg_import(${JSON.stringify(row)}::jsonb, ${JSON.stringify(meta)}::jsonb) as r`;
+            // ::text first: a bare ::jsonb makes postgres.js send the JSON text as a JSON string
+            const [res] = await sql`select public._tg_import(${JSON.stringify(row)}::text::jsonb, ${JSON.stringify(meta)}::text::jsonb) as r`;
             const lid = res?.r?.listing_id;
             if (lid) {
               const ids = own.flatMap((m) => m.rows.map((r: Any) => r.id));
