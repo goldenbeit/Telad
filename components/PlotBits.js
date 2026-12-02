@@ -23,7 +23,12 @@ export function PlotCard({ p, svg }) {
           <div className="pc-leg"><span><i style={{ background: '#F0A63A' }} />القطعة</span><span><i style={{ background: '#D5E6C8' }} />حديقة / مساحة خضراء</span><span><i style={{ background: '#E6E9F2' }} />خدمات</span></div></div>
       ) : null}
       <Row ic="pin" k="المكان" v={place} /><Row ic="face" k="الواجهة" v={c.facade} />
-      {(c.feats || []).slice(0, 2).map((f, i) => <Row key={i} ic="star" k="ميزة" v={f} />)}
+      {c.cat ? (
+        <>
+          <Row ic="star" k="الفئة" v={<span className="pc-cat"><span className={`k ${c.cat}`}>{c.cat === 'main' ? 'رئيسي' : 'داخلي'}</span>{c.top ? <span className="k top">★ مميزة</span> : null}{c.w ? <span>على شارع {c.w} م</span> : null}</span>} />
+          {c.top ? <Row ic="star" k="ليه مميزة" v={<ul className="pc-why">{(c.why || []).map((w, i) => <li key={i}>{w}</li>)}</ul>} /> : null}
+        </>
+      ) : (c.feats || []).slice(0, 2).map((f, i) => <Row key={i} ic="star" k="ميزة" v={f} />)}
       {c.dims ? <Row ic="dim" k="الأبعاد" v={String(c.dims).replace(/^الأبعاد\s*/, '')} /> : null}
       <p className="pc-src">من مخطط مدينة العبور الجديدة. المساحات تقريبية.</p>
     </section>
