@@ -54,7 +54,7 @@ Deno.serve(async (req) => {
   const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: auth } } });
   const gate = await db.rpc('desk_ai_begin');
   if (gate.error) return json({ error: gate.error.message.includes('ai_daily_cap') ? 'ai_daily_cap' : 'not_allowed' }, 403);
-  const key = Deno.env.get('ANTHROPIC_API_KEY');
+  const key = (Deno.env.get('ANTHROPIC_API_KEY') || '').trim();
   if (!key) return json({ error: 'no_key' }, 500);
 
   let body: { text?: string; images?: { data: string; media_type: string }[] };
