@@ -14,7 +14,7 @@ const Row = ({ ic, k, v }) => (
 
 export function PlotCard({ p, svg }) {
   const c = p.card; if (!c) return null;
-  const place = [p.zone, p.alloc && p.district ? `الحي ${p.district}` : '', p.nb ? `المجاورة ${p.nb}` : ''].filter(Boolean).join(' · ');
+  const place = [p.zone, p.alloc && p.district ? `الحي ${p.district}` : ''].filter(Boolean).join(' · ');
   return (
     <section className="pcard" aria-label="بطاقة القطعة">
       <div className="pc-h"><span className="pc-brand">تِلاد</span><span className="pc-t">بطاقة القطعة</span></div>
