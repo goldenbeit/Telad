@@ -1,6 +1,7 @@
 // Reads one plot from the sales WhatsApp group with Claude (2/12): the message text plus its photos (the allocation notice
 // and the sketch map). Called from the desk ("اقرا بـ Claude" in the WhatsApp import), team lead and above only.
-// The key is the project's ANTHROPIC_API_KEY secret (never sent to the browser). Each call is checked and logged in the
+// The key is the project's ANTHROPIC_API_KEY secret (never sent to the browser). A key that is not an Anthropic key (sk-ant-…)
+// goes through the reseller the owner chose on 2/12 (mwapi, ANTHROPIC_BASE_URL can change it), knowing the photos pass through it. Each call is checked and logged in the
 // database (desk_ai_begin / desk_ai_log), with a daily cap. Nothing is saved from here: the desk shows the result for review.
 import Anthropic from 'npm:@anthropic-ai/sdk';
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -71,28 +72,36 @@ Deno.serve(async (req) => {
   });
   content.push({ type: 'text', text: `The message text:\n<message>\n${text || '(no text, photos only)'}\n</message>` });
 
-  const client = new Anthropic({ apiKey: key });
+  const direct = key.startsWith('sk-ant-');
+  const client = direct ? new Anthropic({ apiKey: key })
+    : new Anthropic({ apiKey: key, authToken: key, baseURL: (Deno.env.get('ANTHROPIC_BASE_URL') || 'https://api.mwapi.dev').trim() });
   // deno-lint-ignore no-explicit-any
   const log = (ok: boolean, u: any, note: string, model = MODEL) =>
     db.rpc('desk_ai_log', { p: { model, input: u?.input_tokens ?? 0, output: u?.output_tokens ?? 0, cache_read: u?.cache_read_input_tokens ?? 0, cache_write: u?.cache_creation_input_tokens ?? 0, ok, note } });
   try {
     // deno-lint-ignore no-explicit-any
-    const params: any = {
-      model: MODEL,
-      max_tokens: 16000,
-      betas: ['server-side-fallback-2026-07-01'],
-      fallbacks: 'default',
-      system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }],
-      output_config: { effort: 'medium', format: { type: 'json_schema', schema: SCHEMA } },
-      messages: [{ role: 'user', content }],
-    };
-    const r = await client.beta.messages.create(params);
+    const base: any = { model: MODEL, max_tokens: 16000, system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }], messages: [{ role: 'user', content }] };
+    // A reseller may not accept every API option: try the full request, then without the beta extras, then plain JSON in the prompt.
+    const tries = [
+      () => client.beta.messages.create({ ...base, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default', output_config: { effort: 'medium', format: { type: 'json_schema', schema: SCHEMA } } }),
+      () => client.messages.create({ ...base, output_config: { effort: 'medium', format: { type: 'json_schema', schema: SCHEMA } } }),
+      () => client.messages.create({ ...base, messages: [{ role: 'user', content: [...content, { type: 'text', text: 'Reply with one JSON object only, no other text, exactly in this JSON schema:\n' + JSON.stringify(SCHEMA) }] }] }),
+    ];
+    // deno-lint-ignore no-explicit-any
+    let r: any = null, last: unknown = null;
+    for (const [i, go] of tries.entries()) {
+      try { r = await go(); break; } catch (e) {
+        last = e;
+        if (!(e instanceof Anthropic.APIError && e.status === 400) || i === tries.length - 1) throw e;
+      }
+    }
+    if (!r) throw last;
     if (r.stop_reason === 'refusal') { await log(false, r.usage, 'refusal', r.model); return json({ error: 'refusal' }, 422); }
     if (r.stop_reason === 'max_tokens') { await log(false, r.usage, 'max_tokens', r.model); return json({ error: 'too_long' }, 422); }
     // deno-lint-ignore no-explicit-any
     const t: any = r.content.find((b: any) => b.type === 'text');
     let out: unknown = null;
-    try { out = t ? JSON.parse(t.text) : null; } catch { out = null; }
+    try { const m = t ? String(t.text).match(/\{[\s\S]*\}/) : null; out = m ? JSON.parse(m[0]) : null; } catch { out = null; }
     await log(!!out, r.usage, out ? '' : 'bad_json', r.model);
     if (!out) return json({ error: 'bad_json' }, 502);
     return json({ ok: true, out, model: r.model, usage: { input: r.usage.input_tokens, output: r.usage.output_tokens, cache_read: r.usage.cache_read_input_tokens ?? 0 } });
