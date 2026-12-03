@@ -1072,3 +1072,5 @@ textarea.inp{min-height:88px;resize:vertical}
 .pc-cat .k.top{background:var(--accent);color:var(--night)}
 .pc-why{margin:0;padding:0;list-style:none;display:grid;gap:2px}
 .pc-why li::before{content:"✦ ";color:var(--accent)}
+/* 3/12: "من المخطط" line in اعرض قطعتك (the plan answers what's in front of the plot) */
+.mapln{padding:10px 12px;border-radius:12px;background:#15213B;color:#F4E7C8;font-size:14px;line-height:1.7;border:1px solid rgba(240,166,58,.35)}
