@@ -61,7 +61,7 @@ begin
     url := 'https://api.indexnow.org/indexnow',
     body := jsonb_build_object('host', 'www.telad-group.com', 'key', '3ab2d14a056020b756ee0091f9c14cb2',
       'keyLocation', 'https://www.telad-group.com/3ab2d14a056020b756ee0091f9c14cb2.txt', 'urlList', to_jsonb(u)),
-    headers := '{"Content-Type": "application/json; charset=utf-8"}'::jsonb);
+    headers := '{"Content-Type": "application/json"}'::jsonb);
   return array_length(u, 1);
 end $$;
 
