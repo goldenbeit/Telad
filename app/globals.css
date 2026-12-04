@@ -1074,3 +1074,7 @@ textarea.inp{min-height:88px;resize:vertical}
 .pc-why li::before{content:"✦ ";color:var(--accent)}
 /* 3/12: "من المخطط" line in اعرض قطعتك (the plan answers what's in front of the plot) */
 .mapln{padding:10px 12px;border-radius:12px;background:#15213B;color:#F4E7C8;font-size:14px;line-height:1.7;border:1px solid rgba(240,166,58,.35)}
+/* 4/12: فلتر المميزات: تفصيلة بحري وناصية تحت الاختيارات */
+.chips.trsub{margin-top:8px;align-items:center}
+.chips.trsub small{font-size:12px;color:var(--muted,#6b7280);min-width:44px}
+.chips.trsub .chip{min-height:34px;padding:4px 12px;font-size:12.5px}
